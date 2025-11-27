@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>DATARH - Sistema de Almacenamiento de Postulantes</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <!-- Animated SVG logo -->
+      <svg id="logo" viewBox="0 0 120 40" width="160" height="54" aria-hidden="true">
+        <defs>
+          <linearGradient id="g1" x1="0" x2="1">
+            <stop offset="0%" stop-color="#0b6df0"/>
+            <stop offset="100%" stop-color="#69b5ff"/>
+          </linearGradient>
+          <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%">
+            <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#0b6df0" flood-opacity="0.18"/>
+          </filter>
+        </defs>
+        <g filter="url(#shadow)">
+          <rect x="2" y="2" rx="6" ry="6" width="36" height="36" fill="url(#g1)">
+            <animate attributeName="rx" values="6;18;6" dur="3.5s" repeatCount="indefinite"/>
+          </rect>
+          <g transform="translate(48,8)" fill="#0b6df0">
+            <text x="0" y="18" font-family="Verdana, Arial" font-size="14" font-weight="700" fill="url(#g1)">DATARH</text>
+          </g>
+        </g>
+      </svg>
+      <div class="brand-text">
+        <span class="title">DATARH</span>
+        <small class="subtitle">Sistema de Almacenamiento de Postulantes</small>
+      </div>
+    </div>
+    <nav>
+      <button id="loginBtn" class="btn ghost">Iniciar sesión</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- Login -->
+    <section id="login" class="card">
+      <h2>Inicio de sesión</h2>
+      <form id="loginForm" class="form">
+        <label>Usuario
+          <input type="text" id="username" required placeholder="admin">
+        </label>
+        <label>Contraseña
+          <input type="password" id="password" required placeholder="1234.abc">
+        </label>
+        <div class="row">
+          <button type="submit" class="btn primary">Iniciar Sesión</button>
+          <button type="button" class="btn ghost" onclick="demoFill()">Ocultar</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Main app -->
+    <section id="main" class="hidden app-grid">
+      <aside class="sidebar card">
+        <h3>Menú</h3>
+        <button onclick="showSection('agregar')" class="nav-btn">Agregar Postulante</button>
+        <button onclick="showSection('busqueda')" class="nav-btn">Búsqueda</button>
+        <button onclick="showSection('reportes')" class="nav-btn">Reportes</button>
+        <a class="nav-btn" href="entrevistados.html">Entrevistados</a>
+        <button onclick="logout()" class="nav-btn danger">Salir</button>
+      </aside>
+
+      <section class="content card">
+        <section id="agregar" class="hidden">
+          <h2>Agregar / Editar Postulante</h2>
+          <form id="addForm" class="form">
+            <input type="hidden" id="editId">
+            <div class="two-cols">
+              <label>Nombre <input type="text" id="nombre" required maxlength="100"></label>
+              <label>Apellido <input type="text" id="apellido" required maxlength="100"></label>
+            </div>
+            <div class="two-cols">
+              <label>Cédula <input type="text" id="cedula" required maxlength="20"></label>
+              <label>Fecha de Nacimiento <input type="date" id="fechaNacimiento" required></label>
+            </div>
+            <div class="two-cols">
+              <label>Teléfono <input type="tel" id="telefono" required maxlength="15"></label>
+              <label>Email <input type="email" id="email" required></label>
+            </div>
+            <label>Dirección <input type="text" id="direccion" maxlength="200"></label>
+
+            <h4>Formación</h4>
+            <div class="two-cols">
+              <label>Primaria <input type="text" id="formacionPrimaria" maxlength="100"></label>
+              <label>Secundaria <input type="text" id="formacionSecundaria" maxlength="100"></label>
+            </div>
+            <label>Universitaria <input type="text" id="formacionUniversitaria"></label>
+            <label>Carrera <input type="text" id="carrera"></label>
+
+            <label>Estado
+              <select id="estado">
+                <option>Estudiante</option>
+                <option>Estudiante de Término</option>
+                <option>Técnico</option>
+                <option>Licenciado</option>
+                <option>Técnico y Estudiante a Licenciatura</option>
+              </select>
+            </label>
+
+            <h4>Experiencias</h4>
+            <div id="experiencias"></div>
+            <button type="button" class="btn ghost" onclick="addExperiencia()">Agregar Experiencia</button>
+
+            <h4>Cursos</h4>
+            <div id="cursos"></div>
+            <button type="button" class="btn ghost" onclick="addCurso()">Agregar Curso</button>
+
+            <label class="inline">Completada <input type="checkbox" id="completada"></label>
+
+            <div class="row">
+              <button type="submit" class="btn primary">Guardar</button>
+              <button type="button" class="btn ghost" onclick="resetForm()">Cancelar</button>
+            </div>
+          </form>
+        </section>
+
+        <section id="busqueda" class="hidden">
+          <h2>Búsqueda de Postulantes</h2>
+          <input id="searchInput" placeholder="Buscar por cualquier campo..." oninput="searchPostulantes()" class="full"/>
+          <div class="table-wrap">
+            <table id="postulantesTable" class="nice-table">
+              <thead>
+                <tr><th>ID</th><th>Nombre</th><th>Apellido</th><th>Cédula</th><th>Fecha Nac.</th><th>Teléfono</th><th>Email</th><th>Estado</th><th>Completada</th><th>Acciones</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="detalle" class="hidden">
+          <h2>Detalle</h2>
+          <div id="detalleContent"></div>
+          <label>Imagen de validación <input type="file" id="imagenUpload" accept="image/*"></label>
+          <div id="imagenPreview"></div>
+          <div class="row">
+            <button onclick="uploadImagen()" class="btn ghost">Agregar Imagen</button>
+            <button onclick="removeImagen()" class="btn ghost">Quitar Imagen</button>
+            <button onclick="printDetalle()" class="btn">Imprimir</button>
+          </div>
+        </section>
+
+        <section id="reportes" class="hidden">
+          <h2>Reportes</h2>
+          <button onclick="printTable()" class="btn">Imprimir Tabla Completa</button>
+        </section>
+      </section>
+    </section>
+  </main>
+
+  <div id="fullscreen" class="fullscreen hidden" onclick="closeFullscreen()" style="display: none !important;">
+    <img id="fullscreenImg" alt="">
+  </div>
+
+  <footer class="foot">Equipo ChocoMilks</footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
